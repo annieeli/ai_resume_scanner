@@ -76,6 +76,20 @@ public class ResumeService : IResumeService
         return status;
     }
 
+    public async Task<JsonElement?> GetJobResultAsync(string jobId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resultPath = Path.Combine(_storageRoot, jobId, "result.json");
+        if (!File.Exists(resultPath))
+        {
+            return null;
+        }
+
+        var resultJson = await File.ReadAllTextAsync(resultPath, cancellationToken);
+        return JsonSerializer.Deserialize<JsonElement>(resultJson);
+    }
+
     private record JobMetaData(string JobId, string Status, string ResumePath, string JobDescriptionPath);
 
     private static Task WriteMetadataAsync(string path, JobMetaData metadata, CancellationToken cancellationToken)

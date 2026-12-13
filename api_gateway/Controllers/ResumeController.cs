@@ -41,7 +41,30 @@ public class ResumeController : ControllerBase
         return Accepted(new { JobId = jobId });
     }
 
-    [HttpGet("{jobId:guid}")]
+        [HttpGet("{jobId:guid}")]
+    public async Task<IActionResult> GetJobResult(string jobId, CancellationToken cancellationToken)
+    {
+        var status = await _resumeService.GetJobStatusAsync(jobId, cancellationToken);
+        if (status is null || status == JobStatus.Unknown)
+        {
+            return NotFound(new { JobId = jobId });
+        }
+
+        if (status != JobStatus.Completed)
+        {
+            return Conflict(new { JobId = jobId, Status = status.ToString() });
+        }
+
+        var result = await _resumeService.GetJobResultAsync(jobId, cancellationToken);
+        if (result is null)
+        {
+            return NotFound(new { JobId = jobId, Message = "Analysis result not found." });
+        }
+
+        return Ok(result.Value);
+    }
+
+    [HttpGet("{jobId:guid}/status")]
     public async Task<IActionResult> GetJobStatus(string jobId, CancellationToken cancellationToken)
     {
 
